@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Political interference with central banks</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Political interference with central banks</h1>
+      <p class="sub">Dated episodes from news text, 1989 to <span data-meta="lastYear">today</span></p>
+    </div>
+    <nav><a href="index.html" aria-current="page">Dashboard</a><a href="api.html">API and codebook</a><span class="tag" data-meta="tag"></span></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-label="Filters" class="filters">
+    <label>From <select id="f-from"></select></label>
+    <label>To <select id="f-to"></select></label>
+    <label>Region <select id="f-region"><option value="">All regions</option></select></label>
+    <label>Size <select id="f-min">
+      <option value="0">Any size</option><option value="1">1+ expected articles</option>
+      <option value="2">2+ expected articles</option><option value="5">5+ expected articles</option>
+      <option value="10">10+ expected articles</option></select></label>
+    <button id="reset" class="plain" type="button">Reset</button>
+  </section>
+
+  <section class="tiles" id="tiles" aria-label="Episodes by type"></section>
+
+  <section class="card">
+    <div class="head"><h2>Episodes starting each year</h2><div class="legend" id="legend-year"></div></div>
+    <p class="note">Interference above the line, grants of independence below. News coverage varies over time, so the bars are not a measure of how common interference was.</p>
+    <div id="chart-year" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Every episode, by jurisdiction</h2>
+      <label class="inline">Order <select id="tl-sort"><option value="name">A to Z</option><option value="n">Most episodes</option><option value="last">Most recent</option></select></label></div>
+    <p class="note">Filled bars are interference; outlined bars are grants of independence. Click a name to see its monthly series below.</p>
+    <div class="scroller" tabindex="0" aria-label="Timeline of episodes, scrollable"><div id="tl-axis"></div><div id="chart-tl" class="chart"></div></div>
+  </section>
+
+  <section class="card" id="country">
+    <div class="head"><h2>Monthly series</h2><label class="inline">Jurisdiction <select id="c-select"></select></label></div>
+    <p class="note" id="c-note"></p>
+    <div id="chart-c" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Event table</h2>
+      <div class="tools"><input id="q" type="search" placeholder="Find a jurisdiction" aria-label="Find a jurisdiction">
+      <button id="dl" class="btn" type="button">Download CSV</button></div></div>
+    <p class="note" id="t-note"></p>
+    <div class="tablewrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+    <button id="more" class="plain" type="button">Show more</button>
+  </section>
+
+  <section class="reading">
+    <h2>How to read the data</h2>
+    <p><b>Expected articles</b> is the estimated number of news articles reporting that type of event in the month, adding up the classifier's scores. An episode starts when it reaches at least 0.5 and is in the top 5 percent of that jurisdiction's own months, after three months without an event.</p>
+    <p><b>Compare over time, not across places.</b> The threshold is relative to each jurisdiction, and well-covered central banks such as the United States and Japan produce larger counts.</p>
+    <p><b>Dates are months of reporting</b>, which can lag the decision itself. <span data-meta="partial"></span></p>
+  </section>
+</main>
+<div id="tip" role="status" hidden></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
