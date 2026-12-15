@@ -220,7 +220,9 @@
   $("q").oninput = function () { shown = 25; table(); };
   $("more").onclick = function () { shown += 100; table(); };
   $("dl").onclick = download;
-  var meta = { lastYear: M.last_complete_month.slice(0, 4), tag: M.version + ", " + M.status, partial: M.partial_month ? "The corpus ends in " + nice(M.partial_month) + ", and that month is incomplete." : "" };
+  var meta = { lastYear: M.last_complete_month.slice(0, 4), tag: M.version + (M.status === "public" ? "" : ", " + M.status), partial: M.partial_month ? "The corpus ends in " + nice(M.partial_month) + ", and that month is incomplete." : "" };
+  meta.citation = M.citation || "";
+  document.querySelectorAll("[data-meta-href=repo]").forEach(function (e) { e.href = "https://github.com/" + M.repo; });
   document.querySelectorAll("[data-meta]").forEach(function (e) { if (meta[e.dataset.meta] !== undefined) e.textContent = meta[e.dataset.meta]; });
   var rt, lastW = innerWidth; addEventListener("resize", function () { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 120); });
   addEventListener("hashchange", function () { st = Object.assign({}, DEF); readHash(); render(); });

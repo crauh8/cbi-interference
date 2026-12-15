@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use these data, please cite the paper below."
+title: "Political interference with central banks: monthly data and event catalogue"
+version: v1.0
+date-released: 2026-12-15
+license: CC-BY-4.0
+url: "https://crauh8.github.io/cbi-interference/"
+repository-code: "https://github.com/crauh8/cbi-interference"
+authors:
+  - family-names: Rauh
+    given-names: Christopher
+preferred-citation:
+  type: article
+  title: "Measuring Political Pressure on Central Banks with News Text and Rules"
+  authors:
+    - family-names: Rauh
+      given-names: Christopher
+  year: 2026
+  notes: "Working paper"

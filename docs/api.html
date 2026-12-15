@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>API and codebook · Political interference with central banks</title>
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -17,14 +16,19 @@
 <main class="wrap narrow">
   <section>
     <h2>Endpoints</h2>
-    <p>The API is a set of read-only files in <code>docs/api/v1/</code>, rebuilt with every release.</p>
+    <p>The API is a set of read-only files at <code data-meta="base"></code>, rebuilt with every release. No key or sign-up is needed. Each JSON file states the version of the data it holds.</p>
     <div class="tablewrap"><table class="plain-table"><thead><tr><th>File</th><th>What it returns</th></tr></thead><tbody id="endpoints"></tbody></table></div>
   </section>
   <section>
     <h2>Read it from your code</h2>
-    <p>While the repository is private, each request needs a GitHub token that can read it. Create one under GitHub settings, Developer settings, Fine-grained tokens, with read-only access to the contents of <code data-meta="repo"></code>, and save it as <code>GITHUB_TOKEN</code>. Co-authors you invite can use the terminal version, which relies on their own GitHub login.</p>
+    <p>Every file can be read straight from its address. To use an earlier version of the data, read it from the GitHub tag of that version, for example <code data-meta="tagged"></code>.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="code"><button id="copy" class="plain" type="button">Copy</button><pre><code id="snippet"></code></pre></div>
+  </section>
+  <section>
+    <h2>Cite and reuse</h2>
+    <p data-meta="citation"></p>
+    <p>The data are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: you may share and adapt them with attribution. They contain no article text.</p>
   </section>
   <section>
     <h2>Codebook: events</h2>

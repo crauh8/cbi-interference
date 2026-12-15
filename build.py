@@ -8,7 +8,7 @@ Writes  docs/api/v1/   the API: JSON and CSV files
 Only the columns listed below are ever written, so a new column in the release (article text, say)
 cannot reach the repository by accident. Needs Python 3.8+ and nothing else.
 
-Usage: python3 build.py [--release ~/Dropbox/cb_pressure/release] [--repo crauh8/cbi-interference]
+Usage: python3 build.py [--release ~/Dropbox/cb_pressure/release] [--repo crauh8/cbi-interference] [--status public]
 """
 import argparse
 import csv
@@ -37,6 +37,10 @@ MONTHLY_NUM = [f"{p}_{g}" for p in ("idx", "expected") for g in GROUPS]
 MONTHLY_COLS = MONTHLY_ID + ["cb_articles"] + MONTHLY_NUM + MONTHLY_INT[1:]
 
 # Names as shown in the dashboard; the API keeps the release's country_name as well.
+CITATION = ('Rauh, Christopher (2026). "Measuring Political Pressure on Central Banks with News Text and Rules." '
+            "Working paper.")
+LICENSE = "CC BY 4.0"
+
 SHORT = {"BOL": "Bolivia", "COD": "DR Congo", "IRN": "Iran", "KOR": "South Korea", "PRK": "North Korea",
          "LAO": "Laos", "MDA": "Moldova", "RUS": "Russia", "SYR": "Syria", "TWN": "Taiwan", "TZA": "Tanzania",
          "VEN": "Venezuela", "VNM": "Vietnam", "EMU": "Euro area", "WAEMU": "WAEMU", "CEMAC": "CEMAC",
@@ -95,6 +99,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--release", default="~/Dropbox/cb_pressure/release")
     ap.add_argument("--repo", default="crauh8/cbi-interference", help="GitHub owner/name, used in the API examples")
+    ap.add_argument("--status", default="public", help='"public", or e.g. "private draft" (shown next to the version)')
     a = ap.parse_args()
     a.release = os.path.expanduser(a.release)
 
@@ -144,6 +149,9 @@ def main():
     partial = total[months[-1]] < 0.25 * usual
     last_full = months[-2] if partial else months[-1]
 
+    owner, name = a.repo.split("/")
+    pages = f"https://{owner.lower()}.github.io/{name}/"
+
     # Clear the old API only now that every check has passed.
     shutil.rmtree(API, ignore_errors=True)
     os.makedirs(os.path.join(API, "countries"), exist_ok=True)
@@ -154,7 +162,8 @@ def main():
               "jurisdictions": len(by), "jurisdictions_with_interference": len({r["iso3"] for r in inter}),
               "jurisdiction_months": len(mo)}
     meta = {"dataset": "Political interference with central banks", "author": "Christopher Rauh",
-            "version": version, "status": "private draft", "built": datetime.date.today().isoformat(),
+            "version": version, "status": a.status, "built": datetime.date.today().isoformat(),
+            "license": LICENSE, "citation": CITATION, "url": pages,
             "first_month": months[0], "last_complete_month": last_full,
             "partial_month": months[-1] if partial else None}
 

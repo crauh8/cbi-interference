@@ -1,45 +1,18 @@
-# Political interference with central banks: dashboard and API
+# Political interference with central banks: data, dashboard and API
 
-Private draft. Christopher Rauh.
+Christopher Rauh. Monthly measures of political interference with central banks for 156 jurisdictions from
+January 1989, and a catalogue of dated episodes of verbal pressure, dismissals, legal curbs and grants of
+independence, built from news text.
 
-- **Dashboard:** open `docs/index.html` in a browser. It needs no server and no internet.
-- **API:** the JSON and CSV files in `docs/api/v1/`. `docs/api.html` lists them, with code for Python, R and Stata.
+- **Dashboard:** https://crauh8.github.io/cbi-interference/
+- **API and codebook:** https://crauh8.github.io/cbi-interference/api.html
+- **Downloads:** [event catalogue](docs/api/v1/events.csv), [monthly panel](docs/api/v1/monthly.csv)
 
-The repository holds the event catalogue and the monthly panel only. It contains no article text and no
-third-party data.
+The dashboard also works offline: download the repository and open `docs/index.html`.
 
-## Publish it privately (once)
+## API
 
-With GitHub Desktop: File, Add Local Repository, choose this folder, accept the offer to create a repository,
-commit, then Publish repository with **Keep this code private** ticked.
-
-Or in the terminal, with the [GitHub command line](https://cli.github.com):
-
-```bash
-cd ~/GitHub/cbi-interference
-git init -b main && git add . && git commit -m "Dashboard and API"
-gh repo create crauh8/cbi-interference --private --source . --push
-```
-
-To share it, invite people under Settings, Collaborators. They download the repository and open
-`docs/index.html`.
-
-**Do not switch on GitHub Pages yet.** On a personal account a Pages site is open to everyone, even when its
-repository is private.
-
-## Use the API while it is private
-
-Each request needs a GitHub token with read access to this repository:
-
-```python
-import os, requests, pandas as pd
-
-url = "https://api.github.com/repos/crauh8/cbi-interference/contents/docs/api/v1/events.json"
-r = requests.get(url, headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
-                               "Accept": "application/vnd.github.raw+json"})
-r.raise_for_status()
-events = pd.DataFrame(r.json()["data"])
-```
+Read-only JSON and CSV files, no key needed. Base address: `https://crauh8.github.io/cbi-interference/api/v1/`
 
 | File | Content |
 |---|---|
@@ -50,22 +23,41 @@ events = pd.DataFrame(r.json()["data"])
 | `codebook.json` | variable definitions |
 | `index.json` | version, dates, counts |
 
-## Update the data
-
-After `src/release.py` has rewritten the release files:
-
-```bash
-python3 build.py
-git add . && git commit -m "Update data" && git push
+```python
+import pandas as pd
+events = pd.read_csv("https://crauh8.github.io/cbi-interference/api/v1/events.csv")
 ```
 
-`build.py` publishes a fixed list of columns and stops if one is missing, so nothing else can slip in. If the
-repository gets another name, run `python3 build.py --repo owner/name` so that the code examples match.
+The addresses always serve the latest version. Each version of the data is a git tag; an earlier one can be read
+from, e.g., `https://raw.githubusercontent.com/crauh8/cbi-interference/v1.0/docs/api/v1/events.csv`.
 
-## When it goes public
+## Use with care
 
-1. Make the repository public and add a license.
-2. Settings, Pages: deploy from branch `main`, folder `/docs`. The dashboard and the API are then at
-   `https://crauh8.github.io/cbi-interference/`, with no token needed.
-3. In `build.py`, change the status from "private draft"; remove the `noindex` line from both pages; and
-   shorten the addresses in `docs/assets/api.js`.
+- Coverage differs across jurisdictions and decades; the United States and Japan are covered most heavily.
+  Measures based on few articles are noisy.
+- Events are dated by the month of the first report, which may lag the decision itself.
+- Events are defined relative to each jurisdiction's own months: compare over time, not across places.
+- The classifier is more reliable about whether interference occurs than about its direction. Treat the
+  distinctions between pressure to ease and to tighten, between curbs and grants of independence, and between
+  resisting and giving in with caution.
+
+The data contain no article text (the news corpus is licensed) and no third-party data.
+
+## Cite
+
+Rauh, Christopher (2026). "Measuring Political Pressure on Central Banks with News Text and Rules." Working paper.
+
+## License
+
+Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code (`build.py`, `docs/assets/*.js`): MIT.
+See `LICENSE.md`.
+
+## Update the data (maintainer)
+
+```bash
+cd ~/Dropbox/cb_pressure && python3 src/release.py --version vX.Y
+cd <this repository> && python3 build.py
+git add . && git commit -m "Data vX.Y" && git tag vX.Y && git push && git push --tags
+```
+
+`build.py` publishes a fixed list of columns and stops if one is missing, so nothing else can slip in.

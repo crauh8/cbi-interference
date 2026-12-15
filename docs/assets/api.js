@@ -1,7 +1,10 @@
 (function () {
   "use strict";
   var M = CBI.meta, repo = M.repo, $ = function (id) { return document.getElementById(id); };
-  document.querySelectorAll("[data-meta=tag]").forEach(function (e) { e.textContent = M.version + ", " + M.status; });
+  var site = M.url || ("https://" + repo.split("/")[0].toLowerCase() + ".github.io/" + repo.split("/")[1] + "/"), api = site + "api/v1/";
+  var tagged = "https://raw.githubusercontent.com/" + repo + "/" + M.version + "/docs/api/v1/events.csv";
+  var fill = { tag: M.version + (M.status === "public" ? "" : ", " + M.status), base: api, tagged: tagged, citation: M.citation || "" };
+  Object.keys(fill).forEach(function (k) { document.querySelectorAll("[data-meta=" + k + "]").forEach(function (e) { e.textContent = fill[k]; }); });
   document.querySelectorAll("[data-meta=repo]").forEach(function (e) { e.textContent = repo; });
 
   function row(tbody, a, b, href) {
@@ -19,12 +22,11 @@
   CBI.codebook.events.forEach(function (r) { row($("cb-events"), r[0], r[1]); });
   CBI.codebook.monthly.forEach(function (r) { row($("cb-monthly"), r[0], r[1]); });
 
-  var base = "https://api.github.com/repos/" + repo + "/contents/docs/api/v1/", raw = "application/vnd.github.raw+json";
   var S = {
-    Python: 'import io, os, requests\nimport pandas as pd\n\nBASE = "' + base + '"\nHEADERS = {"Authorization": f"Bearer {os.environ[\'GITHUB_TOKEN\']}",\n           "Accept": "' + raw + '"}\n\ndef get(path):\n    r = requests.get(BASE + path, headers=HEADERS)\n    r.raise_for_status()\n    return r\n\nevents = pd.DataFrame(get("events.json").json()["data"])\nturkey = pd.DataFrame(get("countries/TUR.json").json()["monthly"])\npanel  = pd.read_csv(io.BytesIO(get("monthly.csv").content))\n',
-    R: 'library(httr2)\nlibrary(jsonlite)\n\nbase <- "' + base + '"\nget <- function(path) {\n  request(paste0(base, path)) |>\n    req_headers(Authorization = paste("Bearer", Sys.getenv("GITHUB_TOKEN")),\n                Accept = "' + raw + '") |>\n    req_perform() |>\n    resp_body_string(encoding = "UTF-8")\n}\n\nevents <- fromJSON(get("events.json"))$data\nturkey <- as.data.frame(fromJSON(get("countries/TUR.json"))$monthly)\npanel  <- read.csv(text = get("monthly.csv"))\n',
-    Stata: 'local token : environment GITHUB_TOKEN\nlocal base "' + base + '"\n\n!curl -sfL -H "Authorization: Bearer `token\'" -H "Accept: ' + raw + '" -o monthly.csv "`base\'monthly.csv"\n\nimport delimited monthly.csv, clear varnames(1) encoding("UTF-8")\n',
-    Terminal: '# Uses your GitHub login instead of a token (run "gh auth login" once)\ngh api -H "Accept: ' + raw + '" \\\n  repos/' + repo + '/contents/docs/api/v1/events.csv > events.csv\n'
+    Python: 'import json\nfrom urllib.request import urlopen\nimport pandas as pd\n\nAPI = "' + api + '"\n\nevents = pd.read_csv(API + "events.csv")\npanel  = pd.read_csv(API + "monthly.csv")\nturkey = pd.DataFrame(json.load(urlopen(API + "countries/TUR.json"))["monthly"])\n',
+    R: 'library(jsonlite)\n\napi <- "' + api + '"\n\nevents <- read.csv(paste0(api, "events.csv"))\npanel  <- read.csv(paste0(api, "monthly.csv"))\nturkey <- as.data.frame(fromJSON(paste0(api, "countries/TUR.json"))$monthly)\n',
+    Stata: 'import delimited "' + api + 'monthly.csv", clear varnames(1) encoding("UTF-8")\n',
+    Terminal: 'curl -sfLO ' + api + 'events.csv\ncurl -sfLO ' + api + 'monthly.csv\n'
   };
   var names = Object.keys(S), cur;
   function show(k) {
